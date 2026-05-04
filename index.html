@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis 25">
+<title>Antes de los 25</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #141414;
+    --border: #222;
+    --accent: #c8a96e;
+    --accent2: #7eb8a4;
+    --text: #e8e0d4;
+    --muted: #555;
+    --done: #1e1e1e;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    background-image: radial-gradient(ellipse at 20% 10%, #1a1508 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 90%, #081510 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  .app-header {
+    padding: calc(var(--safe-top) + 20px) 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .progress-wrap {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .tab.active {
+    color: var(--accent);
+  }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16px; right: 16px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 16px calc(var(--safe-bottom) + 80px);
+  }
+
+  /* SECTION */
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ITEMS */
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.3s;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .item:active { opacity: 0.8; transform: scale(0.99); }
+  .item:active::before { opacity: 1; }
+
+  .item.done {
+    background: var(--done);
+    border-color: #1a1a1a;
+  }
+
+  .item.done::before { opacity: 1; }
+  .item.done .item-text { text-decoration: line-through; color: var(--muted); }
+  .item.done .checkbox { background: var(--accent); border-color: var(--accent); }
+  .item.done .checkbox::after { opacity: 1; }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .checkbox::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #0d0d0d;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-weight: bold;
+  }
+
+  .item-content { flex: 1; min-width: 0; }
+
+  .item-num {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .item-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    transition: color 0.3s;
+    font-weight: 300;
+  }
+
+  .done-tag {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-top: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .item.done .done-tag { opacity: 1; }
+
+  /* ADD BUTTON */
+  .fab {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 20px);
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    color: #0d0d0d;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(200, 169, 110, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 10;
+  }
+
+  .fab:active { transform: scale(0.92); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #181818;
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding: 24px 20px calc(var(--safe-bottom) + 24px);
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .modal-field {
+    margin-bottom: 14px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .modal-field input,
+  .modal-field select,
+  .modal-field textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .modal-field textarea { resize: none; height: 80px; }
+
+  .modal-field input:focus,
+  .modal-field select:focus,
+  .modal-field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .modal-field select option { background: #181818; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn:active { opacity: 0.8; }
+
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-secondary { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 16px; }
+  .empty-text { font-size: 12px; line-height: 1.6; letter-spacing: 1px; }
+
+  /* CELEBRATION */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  .item.pop { animation: pop 0.3s ease; }
+
+  /* SCROLLBAR */
+  .scroll-area::-webkit-scrollbar { width: 2px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="eyebrow">Lista de vida</div>
+  <h1>Antes de los <em>25</em></h1>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+    <div class="progress-label" id="counter">0 / 0</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setTab('all', this)">Todas</button>
+  <button class="tab" onclick="setTab('pending', this)">Pendientes</button>
+  <button class="tab" onclick="setTab('done', this)">Hechas</button>
+</div>
+
+<div class="scroll-area" id="list"></div>
+
+<button class="fab" onclick="openModal()">+</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modal-title">Nueva experiencia</h2>
+    <div class="modal-field">
+      <label>Categoría</label>
+      <select id="input-cat">
+        <option value="Viajes & culturas">Viajes & culturas</option>
+        <option value="Aventura & naturaleza">Aventura & naturaleza</option>
+        <option value="Retos personales">Retos personales</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Experiencia</label>
+      <textarea id="input-text" placeholder="Describe la experiencia..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveItem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_ITEMS = [
+  { id: 1, cat: "Viajes & culturas", text: "Hacer un viaje en coche con amigos sin itinerario fijo, con solo una dirección y a ver qué pasa", done: false },
+  { id: 2, cat: "Viajes & culturas", text: "Pasar una semana solo en una ciudad extranjera donde no conozcas a nadie", done: false },
+  { id: 3, cat: "Viajes & culturas", text: "Visitar un país con una cultura radicalmente diferente — Marruecos, Turquía, o similar", done: false },
+  { id: 4, cat: "Viajes & culturas", text: "Hacer un Interrail aunque sea 10 días por Europa", done: false },
+  { id: 5, cat: "Viajes & culturas", text: "Asistir a un festival de música en otro país de varios días acampando", done: false },
+  { id: 6, cat: "Viajes & culturas", text: "Conducir de noche durante horas sin destino fijo, solo música y carretera", done: false },
+  { id: 7, cat: "Viajes & culturas", text: "Hacer un viaje largo solo con tu pareja, de esos que siempre recordaréis", done: false },
+  { id: 8, cat: "Aventura & naturaleza", text: "Hacer una ruta de varios días acampando, sin hotel ni comodidades", done: false },
+  { id: 9, cat: "Aventura & naturaleza", text: "Ver un amanecer desde una montaña después de subir de noche", done: false },
+  { id: 10, cat: "Aventura & naturaleza", text: "Bañarte en un lago, río o mar en invierno o de noche", done: false },
+  { id: 11, cat: "Aventura & naturaleza", text: "Hacer una ruta en moto o bici de larga distancia", done: false },
+  { id: 12, cat: "Aventura & naturaleza", text: "Perderte un fin de semana en un pueblo pequeño sin ningún plan", done: false },
+  { id: 13, cat: "Aventura & naturaleza", text: "Ver el mar o la montaña en completo silencio y soledad, solo tú y el paisaje", done: false },
+  { id: 14, cat: "Retos personales", text: "Hacer algo completamente solo que te dé respeto — un viaje, una actividad, conocer gente nueva", done: false },
+  { id: 15, cat: "Retos personales", text: "Aprender algo físico desde cero — escalada, surf, senderismo técnico", done: false },
+  { id: 16, cat: "Retos personales", text: "Desconectar del móvil un fin de semana entero en plena naturaleza", done: false },
+  { id: 17, cat: "Retos personales", text: "Hacer algo que llevas tiempo diciendo \"algún día haré eso\" — antes de que acabe el año", done: false },
+  { id: 18, cat: "Retos personales", text: "Hacer voluntariado en algún viaje — construyendo algo, cuidando naturaleza o ayudando en una comunidad rural", done: false },
+  { id: 19, cat: "Retos personales", text: "Pasar una noche entera despierto en una ciudad — de fiesta, hablando, o caminando hasta que salga el sol", done: false },
+];
+
+const CATS = ["Viajes & culturas", "Aventura & naturaleza", "Retos personales"];
+
+let items = [];
+let currentTab = 'all';
+let editingId = null;
+
+function load() {
+  const saved = localStorage.getItem('mis25_items');
+  items = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+}
+
+function save() {
+  localStorage.setItem('mis25_items', JSON.stringify(items));
+}
+
+function nextId() {
+  return items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+}
+
+function setTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function filtered() {
+  if (currentTab === 'pending') return items.filter(i => !i.done);
+  if (currentTab === 'done') return items.filter(i => i.done);
+  return items;
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const total = items.length;
+  const done = items.filter(i => i.done).length;
+  document.getElementById('fill').style.width = total ? (done / total * 100) + '%' : '0%';
+  document.getElementById('counter').textContent = done + ' / ' + total;
+
+  const visible = filtered();
+
+  if (!visible.length) {
+    const msg = currentTab === 'done'
+      ? 'Aún no has completado ninguna.<br>¡A por ello!'
+      : currentTab === 'pending'
+      ? '¡Lo has completado todo!<br>Eres un crack.'
+      : 'Añade tu primera experiencia<br>con el botón +';
+    list.innerHTML = `<div class="empty"><div class="empty-icon">${currentTab === 'done' && items.filter(i=>i.done).length === 0 ? '🗺️' : '🏆'}</div><div class="empty-text">${msg}</div></div>`;
+    return;
+  }
+
+  let html = '';
+  CATS.forEach(cat => {
+    const catItems = visible.filter(i => i.cat === cat);
+    if (!catItems.length) return;
+    html += `<div class="section-label">${cat}</div>`;
+    catItems.forEach((item, idx) => {
+      const globalIdx = items.indexOf(item) + 1;
+      html += `
+        <div class="item ${item.done ? 'done' : ''}" id="item-${item.id}" onclick="toggle(${item.id})" onlongpress="editItem(${item.id})">
+          <div class="checkbox"></div>
+          <div class="item-content">
+            <div class="item-num">${String(globalIdx).padStart(2, '0')}</div>
+            <div class="item-text">${item.text}</div>
+            <div class="done-tag">completado ✓</div>
+          </div>
+        </div>`;
+    });
+  });
+
+  list.innerHTML = html;
+
+  // Long press to delete
+  list.querySelectorAll('.item').forEach(el => {
+    let timer;
+    el.addEventListener('touchstart', () => {
+      timer = setTimeout(() => {
+        const id = parseInt(el.id.replace('item-', ''));
+        if (confirm('¿Eliminar esta experiencia?')) {
+          items = items.filter(i => i.id !== id);
+          save();
+          render();
+        }
+      }, 600);
+    });
+    el.addEventListener('touchend', () => clearTimeout(timer));
+    el.addEventListener('touchmove', () => clearTimeout(timer));
+  });
+}
+
+function toggle(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  save();
+
+  const el = document.getElementById('item-' + id);
+  if (el) {
+    el.classList.toggle('done', item.done);
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 300);
+  }
+
+  // Update progress
+  const total = items.length;
+  const done = items.filter(i => i.done).length;
+  document.getElementById('fill').style.width = total ? (done / total * 100) + '%' : '0%';
+  document.getElementById('counter').textContent = done + ' / ' + total;
+
+  if (currentTab !== 'all') setTimeout(render, 400);
+}
+
+function openModal(id = null) {
+  editingId = id;
+  const modal = document.getElementById('modal');
+  document.getElementById('modal-title').textContent = id ? 'Editar experiencia' : 'Nueva experiencia';
+
+  if (id) {
+    const item = items.find(i => i.id === id);
+    document.getElementById('input-cat').value = item.cat;
+    document.getElementById('input-text').value = item.text;
+  } else {
+    document.getElementById('input-cat').value = CATS[0];
+    document.getElementById('input-text').value = '';
+  }
+
+  modal.classList.add('open');
+  setTimeout(() => document.getElementById('input-text').focus(), 400);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function saveItem() {
+  const text = document.getElementById('input-text').value.trim();
+  const cat = document.getElementById('input-cat').value;
+  if (!text) return;
+
+  if (editingId) {
+    const item = items.find(i => i.id === editingId);
+    item.text = text;
+    item.cat = cat;
+  } else {
+    items.push({ id: nextId(), cat, text, done: false });
+  }
+
+  save();
+  closeModal();
+  render();
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+load();
+render();
+</script>
+</body>
+</html>
